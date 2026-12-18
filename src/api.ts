@@ -10,23 +10,34 @@ export async function hamtaMeny(): Promise<Ratt[]> {
 
 // 2. Hämta namnet på en rätt (hamtaRattFranServer(id, 10)). Okänt id: låt felet följa med (fånga det inte).
 export async function hamtaRattNamn(id: number): Promise<string> {
-  const ratt = await hamtaRattFranServer(id);
+  const ratt = await hamtaRattFranServer(id, 10);
   return ratt.namn;
 }
 
 // 3. Som 2, men om något går fel returnerar funktionen null istället för att kasta fel (try/catch).
 export async function hamtaRattEllerNull(id: number): Promise<Ratt | null> {
-  // TODO
+  try {
+    const ratt = await hamtaRattFranServer(id, 10);
+    return ratt;
+  } catch {
+    return null;
+  }
 }
 
 // 4. Hämta två rätter EFTER varandra (await, sedan await). Returnerar [ratt1, ratt2]. ms är väntetiden per anrop.
 export async function hamtaTvaRatterEfterVarandra(id1: number, id2: number, ms: number = 100): Promise<Ratt[]> {
-  // TODO
+  const ratt1 = await hamtaRattFranServer(id1, ms);
+  const ratt2 = await hamtaRattFranServer(id2, ms);
+  return [ratt1, ratt2];
 }
 
 // 5. Samma sak, men båda ANROPEN startas samtidigt (Promise.all). Ska gå dubbelt så snabbt.
 export async function hamtaTvaRatterParallellt(id1: number, id2: number, ms: number = 100): Promise<Ratt[]> {
-  // TODO
+  const [ratt1, ratt2] = await Promise.all([
+    hamtaRattFranServer(id1, ms),
+    hamtaRattFranServer(id2, ms)
+  ]);
+  return [ratt1, ratt2];
 }
 
 // 6. Försök upp till maxForsok gånger. anropFn är en funktion som returnerar en promise.
